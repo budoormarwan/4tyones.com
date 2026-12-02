@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>4tyones.com</title>
+  <style>
+    :root {
+      --sf: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      --mono: "SF Mono", Menlo, Monaco, Consolas, monospace;
+      --wallpaper:
+        radial-gradient(ellipse at 22% 48%, rgba(175, 146, 102, 0.55) 0%, rgba(110, 92, 68, 0.25) 28%, transparent 55%),
+        radial-gradient(ellipse at 76% 62%, rgba(28, 30, 32, 0.92) 0%, rgba(48, 50, 52, 0.45) 35%, transparent 65%),
+        linear-gradient(180deg, #1b1d1c 0%, #262826 32%, #5e605c 62%, #d8dad8 88%, #eceeed 100%);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: var(--sf);
+      color: #fff;
+    }
+
+    .screen {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* ==================== SHARED IOS HOME BAR ==================== */
+    .ios-bottom-home {
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ios-home-pill {
+      width: 136px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    .ios-home-pill.dark {
+      background: rgba(0, 0, 0, 0.85);
+    }
+
+    /* ==================== 1. LOCK SCREEN ==================== */
+    #lockScreen {
+      background: var(--wallpaper);
+      justify-content: space-between;
+      padding: max(18px, env(safe-area-inset-top)) 16px max(10px, env(safe-area-inset-bottom));
+      touch-action: none;
+      will-change: transform, opacity;
+    }
+
+    #lockScreen::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.34) 0%, rgba(0, 0, 0, 0.16) 50%, rgba(0, 0, 0, 0.44) 100%);
+      pointer-events: none;
+    }
+
+    .lock-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 12px;
+      text-align: center;
+    }
+
+    .lock-date-line {
+      font-size: 17px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.94);
+      letter-spacing: -0.2px;
+      margin-bottom: -2px;
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .lock-clock {
+      font-size: 92px;
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -2.5px;
+      font-variant-numeric: tabular-nums;
+      color: rgba(255, 255, 255, 0.96);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.38);
+    }
+
+    .lock-dates-dual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      margin-top: 6px;
+      direction: ltr;
+    }
+
+    .lock-date-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.92);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lock-notifs-stack {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      gap: 8px;
+      padding: 10px 0 8px;
+    }
+
+    .lock-notifs-stack::-webkit-scrollbar {
+      display: none;
+    }
+
+    .wa-lock-card {
+      background: rgba(34, 34, 38, 0.68);
+      backdrop-filter: blur(26px) saturate(180%);
+      -webkit-backdrop-filter: blur(26px) saturate(180%);
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 20px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+    }
+
+    .wa-notif-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #141416;
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .wa-notif-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wa-notif-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+
+    .wa-notif-sender {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .wa-notif-time {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .wa-notif-text {
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.94);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lock-bottom-controls {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lock-shortcuts {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      direction: ltr;
+    }
+
+    .lock-round-shortcut {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(30, 30, 34, 0.62);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .swipe-up-caption {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    /* ==================== 2. HOME SCREEN (IOS 18 DARK MODE) ==================== */
+    #homeScreen {
+      background: var(--wallpaper);
+      justify-content: space-between;
+      padding: max(22px, env(safe-area-inset-top)) 18px max(10px, env(safe-area-inset-bottom));
+    }
+
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px 14px;
+      direction: ltr;
+      margin-top: 8px;
+    }
+
+    .app-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .app-item:active .ios-icon-box {
+      transform: scale(0.92);
+      filter: brightness(0.8);
+    }
+
+    .ios-icon-box {
+      width: 60px;
+      height: 60px;
+      border-radius: 14.5px;
+      background: #141416;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.14s ease;
+    }
+
+    .app-badge {
+      position: absolute;
+      top: -5px;
+      right: 3px;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 99px;
+      background: #ff3b30;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .app-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* Live Analog Clock Icon */
+    .clock-dial {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #1c1c1e;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 7px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .clock-num { position: absolute; }
+    .clock-num.n12 { top: 3px; }
+    .clock-num.n3 { right: 4px; }
+    .clock-num.n6 { bottom: 3px; }
+    .clock-num.n9 { left: 4px; }
+
+    .hand {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: bottom center;
+      border-radius: 99px;
+    }
+
+    .hand.hour { width: 2px; height: 12px; background: #fff; margin-left: -1px; }
+    .hand.min { width: 1.6px; height: 17px; background: #fff; margin-left: -0.8px; }
+    .hand.sec { width: 1px; height: 19px; background: #ff9f0a; margin-left: -0.5px; }
+    .clock-dot { width: 4px; height: 4px; border-radius: 50%; background: #ff9f0a; z-index: 2; }
+
+    /* Calendar Icon */
+    .cal-icon-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .cal-day-name {
+      font-size: 10px;
+      font-weight: 700;
+      color: #ff453a;
+      margin-bottom: 2px;
+    }
+
+    .cal-day-num {
+      font-size: 27px;
+      font-weight: 400;
+      color: #fff;
+    }
+
+    /* Home Bottom Search & Dock */
+    .home-bottom-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .search-pill-home {
+      background: rgba(95, 95, 98, 0.58);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 0.5px solid rgba(255, 255, 255, 0.22);
+      border-radius: 99px;
+      padding: 6px 15px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .ios-dock {
+      width: 100%;
+      background: rgba(88, 88, 92, 0.52);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 0.5px solid rgba(255, 255, 255, 0.2);
+      border-radius: 28px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      direction: ltr;
+    }
+
+    .dock-item {
+      display: flex;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .dock-item:active .ios-icon-box {
+      transform: scale(0.92);
+    }
+
+    /* ==================== 3. WHATSAPP SCREEN (EXACT IPHONE UI) ==================== */
+    #whatsappScreen {
+      background: #0b0b0c;
+      color: #fff;
+    }
+
+    .wa-view {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+    }
+
+    .wa-view.active {
+      display: flex;
+    }
+
+    .wa-list-header {
+      padding: max(14px, env(safe-area-inset-top)) 16px 10px;
+      background: #0b0b0c;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .wa-list-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .wa-back-home-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #25d366;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 99px;
+      cursor: pointer;
+    }
+
+    .wa-main-title {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .wa-chats-scroll {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .wa-chat-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+    }
+
+    .wa-chat-row:active {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .wa-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .wa-chat-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wa-chat-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .wa-chat-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .wa-chat-time {
+      font-size: 12px;
+      color: #25d366;
+    }
+
+    .wa-chat-row-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wa-chat-preview {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.6);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-unread-pill {
+      background: #25d366;
+      color: #000;
+      font-size: 11.5px;
+      font-weight: 800;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 99px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* EXACT IPHONE WHATSAPP THREAD HEADER */
+    .wa-thread-header {
+      padding: max(12px, env(safe-area-inset-top)) 12px 10px;
+      background: rgba(24, 24, 26, 0.94);
+      backdrop-filter: blur(20px);
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      direction: ltr;
+    }
+
+    .wa-thread-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .wa-glass-back {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .wa-header-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #1c2c38;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .wa-header-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .wa-header-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-header-sub {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.6);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-video-pill {
+      height: 36px;
+      padding: 0 13px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 0.5px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .wa-messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 12px 16px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.025) 0%, transparent 50%),
+        #0b0b0c;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      direction: ltr;
+    }
+
+    .wa-date-chip {
+      align-self: center;
+      background: rgba(44, 44, 46, 0.85);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 10px;
+      margin: 6px 0;
+    }
+
+    .wa-msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      max-width: 82%;
+    }
+
+    .wa-msg-row.in {
+      align-self: flex-start;
+    }
+
+    .wa-msg-row.out {
+      align-self: flex-end;
+      justify-content: flex-end;
+    }
+
+    .wa-mini-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #4ea8de;
+      color: #000;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .wa-bubble {
+      padding: 8px 11px 6px;
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.4;
+      position: relative;
+      word-break: break-word;
+    }
+
+    .wa-msg-row.in .wa-bubble {
+      background: #262629;
+      color: #fff;
+      border-bottom-left-radius: 4px;
+    }
+
+    .wa-msg-row.out .wa-bubble {
+      background: #144d37;
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .wa-sender-tag {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .wa-bubble-text {
+      direction: rtl;
+      text-align: right;
+    }
+
+    .wa-bubble-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 3px;
+      font-size: 10.5px;
+      color: rgba(255, 255, 255, 0.58);
+      direction: ltr;
+    }
+
+    /* EXACT IPHONE WHATSAPP BOTTOM COMPOSER */
+    .wa-composer-bar {
+      padding: 8px 10px 6px;
+      background: #141416;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      direction: ltr;
+    }
+
+    .wa-plus-icon {
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .wa-readonly-pill {
+      flex: 1;
+      height: 36px;
+      border-radius: 99px;
+      background: #262629;
+      border: 0.5px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px 0 14px;
+      color: rgba(255, 255, 255, 0.38);
+      font-size: 14px;
+    }
+
+    .wa-composer-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    /* ==================== 4. NOTES APP ==================== */
+    #notesScreen {
+      background: #000;
+      color: #fff;
+    }
+
+    .ios-app-nav {
+      padding: max(14px, env(safe-area-inset-top)) 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.12);
+      direction: ltr;
+    }
+
+    .ios-nav-back {
+      color: #ffd60a;
+      font-size: 16px;
+      font-weight: 600;
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .ios-nav-title {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .notes-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .notes-big-title {
+      font-size: 32px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .notes-card-group {
+      background: #1c1c1e;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .note-row-item {
+      padding: 14px 16px;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+    }
+
+    .note-row-item:last-child {
+      border-bottom: none;
+    }
+
+    .note-row-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .note-row-sub {
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .note-detail-sheet {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      line-height: 1.7;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .note-detail-sheet.active {
+      display: flex;
+    }
+
+    /* ==================== 5. REMINDERS APP ==================== */
+    #remindersScreen {
+      background: #000;
+      color: #fff;
+    }
+
+    .rem-card {
+      background: #1c1c1e;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .rem-circle {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #ff9f0a;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .rem-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .rem-date {
+      font-size: 13px;
+      color: #ff9f0a;
+      font-weight: 600;
+    }
+
+    /* ==================== 6. FILES APP ==================== */
+    #filesScreen {
+      background: #000;
+      color: #fff;
+    }
+
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      padding: 18px;
+    }
+
+    .folder-card {
+      background: #1c1c1e;
+      border-radius: 16px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .folder-name {
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+
+    .folder-meta {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* ==================== 7. PHONE APP (MISSED CALLS) ==================== */
+    #phoneScreen {
+      background: #000;
+      color: #fff;
+    }
+
+    .call-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 0.5px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .call-name.missed {
+      color: #ff453a;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .call-type {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-top: 2px;
+    }
+
+    .call-time {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    /* ==================== 8. CAMERA APP (LIVE VIEWFINDER) ==================== */
+    #cameraScreen {
+      background: #000;
+      color: #fff;
+      justify-content: space-between;
+      padding: max(16px, env(safe-area-inset-top)) 0 max(10px, env(safe-area-inset-bottom));
+    }
+
+    .cam-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      direction: ltr;
+    }
+
+    .cam-viewfinder {
+      flex: 1;
+      margin: 14px 0;
+      background: radial-gradient(circle at 50% 45%, #191a1d 0%, #070708 100%);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .cam-grid-lines {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 33.33% 33.33%;
+    }
+
+    .cam-focus-box {
+      width: 74px;
+      height: 74px;
+      border: 1.5px solid #ffd60a;
+      opacity: 0.75;
+    }
+
+    .cam-bottom-controls {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 20px;
+    }
+
+    .cam-modes {
+      display: flex;
+      gap: 18px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      direction: ltr;
+    }
+
+    .cam-modes span.active {
+      color: #ffd60a;
+    }
+
+    .cam-shutter-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      direction: ltr;
+    }
+
+    .cam-shutter-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      padding: 3px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .cam-shutter-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .cam-shutter-btn:active .cam-shutter-inner {
+      transform: scale(0.9);
+    }
+
+    /* ==================== 9. SAFARI SCREEN ==================== */
+    #safariScreen {
+      background: linear-gradient(180deg, #f3e8eb 0%, #e5d4eb 46%, #cbbbe8 100%);
+      color: #1c1c1e;
+      justify-content: space-between;
+      padding-top: max(14px, env(safe-area-inset-top));
+    }
+
+    .safari-wrap {
+      padding: 10px 16px 0;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .safari-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #000;
+      margin: 14px 0 10px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .safari-card {
+      background: rgba(98, 90, 102, 0.8);
+      backdrop-filter: blur(18px);
+      border-radius: 16px;
+      padding: 14px 16px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+
+    .safari-card.ltr {
+      direction: ltr;
+    }
+
+    .safari-card.leaked {
+      background: linear-gradient(90deg, rgba(145, 28, 38, 0.94) 0%, rgba(88, 36, 46, 0.9) 100%);
+      border: 1.5px solid #ff3b30;
+    }
+
+    .safari-bottom {
+      padding: 8px 14px 0;
+    }
+
+    .safari-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      direction: ltr;
+    }
+
+    .safari-pill-bar {
+      flex: 1;
+      height: 44px;
+      border-radius: 99px;
+      background: rgba(120, 114, 134, 0.62);
+      backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ==================== 10. HACK TERMINAL SCREEN ==================== */
+    #hackScreen {
+      background: #030604;
+      color: #00ff66;
+      font-family: var(--mono);
+      padding: max(14px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom));
+      justify-content: space-between;
+    }
+
+    .hack-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      direction: ltr;
+    }
+
+    .hack-x {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 59, 48, 0.7);
+      background: rgba(255, 59, 48, 0.14);
+      color: #ff453a;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hack-banner {
+      background: rgba(140, 12, 12, 0.35);
+      border: 1px solid rgba(255, 59, 48, 0.8);
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .hack-stream {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 0;
+    }
+
+    .code-en {
+      font-size: 11px;
+      color: rgba(0, 255, 102, 0.78);
+      border-left: 2px solid #00ff66;
+      padding-left: 8px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .leak-ar {
+      background: rgba(0, 48, 20, 0.55);
+      border: 1px solid rgba(0, 255, 102, 0.3);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #4dff91;
+      line-height: 1.55;
+    }
+
+    .restricted-panel {
+      border: 1.5px dashed rgba(255, 59, 48, 0.85);
+      background: rgba(90, 10, 10, 0.3);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    .restricted-panel.visible {
+      opacity: 1;
+    }
+
+    .red-decrypt-btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 13px 12px;
+      background: linear-gradient(180deg, #ff3b30 0%, #c91c12 100%);
+      color: #fff;
+      font-family: var(--sf);
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ==================== MODALS ==================== */
+    .modal-layer {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      z-index: 999;
+    }
+
+    .modal-layer.active {
+      display: flex;
+    }
+
+    .coming-soon-box {
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 3 / 4.2;
+      background: #000;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 26px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close-circle {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .jacket-card {
+      width: 100%;
+      max-width: 350px;
+      background: #0c120e;
+      border: 1.5px solid #00ff66;
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .promo-card {
+      width: 100%;
+      max-width: 355px;
+      background: linear-gradient(180deg, #1f0a09 0%, #120707 100%);
+      border: 1.5px solid #ff3b30;
+      border-radius: 24px;
+      padding: 24px 18px;
+      text-align: center;
+    }
+
+    .promo-code-box {
+      border: 1.5px dashed #ffd60a;
+      background: rgba(255, 214, 10, 0.08);
+      border-radius: 16px;
+      padding: 14px;
+      margin: 14px 0 16px;
+    }
+
+    .promo-store-link {
+      display: block;
+      width: 100%;
+      padding: 15px 14px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, #ff3b30 0%, #ff9500 100%);
+      color: #000;
+      font-size: 15.5px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1. LOCK SCREEN ==================== -->
+  <section id="lockScreen" class="screen active">
+    <div class="lock-top">
+      <div class="lock-date-line" id="lockArabicDate">الأربعاء، 2 ديسمبر</div>
+      <div class="lock-clock" id="lockClock">3:53</div>
+      <div class="lock-dates-dual">
+        <div class="lock-date-col">
+          <span id="hijriDayMonth">21-6</span>
+          <span id="hijriYear">1448</span>
+        </div>
+        <div class="lock-date-col">
+          <span id="gregDayMonth">2-12</span>
+          <span id="gregYear">2026</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lock-notifs-stack">
+      <div class="wa-lock-card" onclick="openWhatsAppChat('group')">
+        <div class="wa-notif-icon">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <path d="M16 4C9.37 4 4 9.25 4 15.72C4 18.08 4.72 20.28 5.96 22.13L4.4 27.6L10.08 26.1C11.84 27.13 13.86 27.72 16 27.72C22.63 27.72 28 22.47 28 16C28 9.53 22.63 4 16 4Z" stroke="#25D366" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M12.3 11.4C12 10.7 11.7 10.7 11.4 10.7H10.6C10.3 10.7 9.9 10.8 9.5 11.3C9.1 11.8 8.1 12.7 8.1 14.6C8.1 16.5 9.5 18.4 9.7 18.7C9.9 19 12.4 22.9 16.3 24.4C19.5 25.7 20.2 25.4 20.9 25.3C21.6 25.2 23.1 24.4 23.4 23.5C23.7 22.6 23.7 21.9 23.6 21.7C23.5 21.5 23.2 21.4 22.8 21.2C22.4 21 20.4 20 20 19.9C19.6 19.7 19.3 19.7 19.1 20.1C18.8 20.5 18 21.4 17.8 21.7C17.5 22 17.3 22 16.9 21.8C16.5 21.6 15.1 21.1 13.5 19.7C12.3 18.6 11.4 17.2 11.2 16.8C11 16.4 11.2 16.2 11.4 16C11.6 15.8 11.8 15.5 12 15.3C12.2 15.1 12.3 14.9 12.4 14.6C12.5 14.3 12.5 14.1 12.4 13.9C12.3 13.7 12.6 12.1 12.3 11.4Z" fill="#25D366"/>
+          </svg>
+        </div>
+        <div class="wa-notif-body">
+          <div class="wa-notif-top">
+            <span class="wa-notif-sender">Gossiping (ميمي، شوشو)</span>
+            <span class="wa-notif-time">الآن</span>
+          </div>
+          <div class="wa-notif-text">شوشو: أوكي عليكم، أنا محمولة مكفولة 😌✨</div>
+        </div>
+      </div>
+
+      <div class="wa-lock-card" onclick="openWhatsAppChat('factory')">
+        <div class="wa-notif-icon">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <path d="M16 4C9.37 4 4 9.25 4 15.72C4 18.08 4.72 20.28 5.96 22.13L4.4 27.6L10.08 26.1C11.84 27.13 13.86 27.72 16 27.72C22.63 27.72 28 22.47 28 16C28 9.53 22.63 4 16 4Z" stroke="#25D366" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M12.3 11.4C12 10.7 11.7 10.7 11.4 10.7H10.6C10.3 10.7 9.9 10.8 9.5 11.3C9.1 11.8 8.1 12.7 8.1 14.6C8.1 16.5 9.5 18.4 9.7 18.7C9.9 19 12.4 22.9 16.3 24.4C19.5 25.7 20.2 25.4 20.9 25.3C21.6 25.2 23.1 24.4 23.4 23.5C23.7 22.6 23.7 21.9 23.6 21.7C23.5 21.5 23.2 21.4 22.8 21.2C22.4 21 20.4 20 20 19.9C19.6 19.7 19.3 19.7 19.1 20.1C18.8 20.5 18 21.4 17.8 21.7C17.5 22 17.3 22 16.9 21.8C16.5 21.6 15.1 21.1 13.5 19.7C12.3 18.6 11.4 17.2 11.2 16.8C11 16.4 11.2 16.2 11.4 16C11.6 15.8 11.8 15.5 12 15.3C12.2 15.1 12.3 14.9 12.4 14.6C12.5 14.3 12.5 14.1 12.4 13.9C12.3 13.7 12.6 12.1 12.3 11.4Z" fill="#25D366"/>
+          </svg>
+        </div>
+        <div class="wa-notif-body">
+          <div class="wa-notif-top">
+            <span class="wa-notif-sender">المصنع</span>
+            <span class="wa-notif-time">منذ ٢ د</span>
+          </div>
+          <div class="wa-notif-text">هل الطباعة كذا كويسة ولا تحتاجين تعديل؟</div>
+        </div>
+      </div>
+
+      <div class="wa-lock-card" onclick="openWhatsAppChat('random')">
+        <div class="wa-notif-icon">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <path d="M16 4C9.37 4 4 9.25 4 15.72C4 18.08 4.72 20.28 5.96 22.13L4.4 27.6L10.08 26.1C11.84 27.13 13.86 27.72 16 27.72C22.63 27.72 28 22.47 28 16C28 9.53 22.63 4 16 4Z" stroke="#25D366" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M12.3 11.4C12 10.7 11.7 10.7 11.4 10.7H10.6C10.3 10.7 9.9 10.8 9.5 11.3C9.1 11.8 8.1 12.7 8.1 14.6C8.1 16.5 9.5 18.4 9.7 18.7C9.9 19 12.4 22.9 16.3 24.4C19.5 25.7 20.2 25.4 20.9 25.3C21.6 25.2 23.1 24.4 23.4 23.5C23.7 22.6 23.7 21.9 23.6 21.7C23.5 21.5 23.2 21.4 22.8 21.2C22.4 21 20.4 20 20 19.9C19.6 19.7 19.3 19.7 19.1 20.1C18.8 20.5 18 21.4 17.8 21.7C17.5 22 17.3 22 16.9 21.8C16.5 21.6 15.1 21.1 13.5 19.7C12.3 18.6 11.4 17.2 11.2 16.8C11 16.4 11.2 16.2 11.4 16C11.6 15.8 11.8 15.5 12 15.3C12.2 15.1 12.3 14.9 12.4 14.6C12.5 14.3 12.5 14.1 12.4 13.9C12.3 13.7 12.6 12.1 12.3 11.4Z" fill="#25D366"/>
+          </svg>
+        </div>
+        <div class="wa-notif-body">
+          <div class="wa-notif-top">
+            <span class="wa-notif-sender">+966 55 ••• ••19</span>
+            <span class="wa-notif-time">منذ ٥ د</span>
+          </div>
+          <div class="wa-notif-text">هل اقدر احجز اول جكيت ؟ ولا الرقم محجوز</div>
+        </div>
+      </div>
+
+      <div class="wa-lock-card" onclick="openWhatsAppChat('dad')">
+        <div class="wa-notif-icon">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+            <path d="M16 4C9.37 4 4 9.25 4 15.72C4 18.08 4.72 20.28 5.96 22.13L4.4 27.6L10.08 26.1C11.84 27.13 13.86 27.72 16 27.72C22.63 27.72 28 22.47 28 16C28 9.53 22.63 4 16 4Z" stroke="#25D366" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M12.3 11.4C12 10.7 11.7 10.7 11.4 10.7H10.6C10.3 10.7 9.9 10.8 9.5 11.3C9.1 11.8 8.1 12.7 8.1 14.6C8.1 16.5 9.5 18.4 9.7 18.7C9.9 19 12.4 22.9 16.3 24.4C19.5 25.7 20.2 25.4 20.9 25.3C21.6 25.2 23.1 24.4 23.4 23.5C23.7 22.6 23.7 21.9 23.6 21.7C23.5 21.5 23.2 21.4 22.8 21.2C22.4 21 20.4 20 20 19.9C19.6 19.7 19.3 19.7 19.1 20.1C18.8 20.5 18 21.4 17.8 21.7C17.5 22 17.3 22 16.9 21.8C16.5 21.6 15.1 21.1 13.5 19.7C12.3 18.6 11.4 17.2 11.2 16.8C11 16.4 11.2 16.2 11.4 16C11.6 15.8 11.8 15.5 12 15.3C12.2 15.1 12.3 14.9 12.4 14.6C12.5 14.3 12.5 14.1 12.4 13.9C12.3 13.7 12.6 12.1 12.3 11.4Z" fill="#25D366"/>
+          </svg>
+        </div>
+        <div class="wa-notif-body">
+          <div class="wa-notif-top">
+            <span class="wa-notif-sender">أبوي ❤️</span>
+            <span class="wa-notif-time">منذ ١٢ د</span>
+          </div>
+          <div class="wa-notif-text">كأن مصاريفك زادت هالشهر؟ 👀</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lock-bottom-controls">
+      <div class="lock-shortcuts">
+        <div class="lock-round-shortcut">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+            <path d="M9 2h6v3l2 3v12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V8l2-3V2zm3 9a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/>
+          </svg>
+        </div>
+        <div class="lock-round-shortcut" onclick="goHome()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white">
+            <path d="M9 3L7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/>
+          </svg>
+        </div>
+      </div>
+      <div class="swipe-up-caption">ارفع الشاشة للأعلى للفتح</div>
+      <div class="ios-bottom-home" onclick="goHome()">
+        <div class="ios-home-pill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. HOME SCREEN ==================== -->
+  <section id="homeScreen" class="screen">
+    <div class="apps-grid">
+      <!-- Row 1: FaceTime, Calendar, Photos, Camera -->
+      <div class="app-item" onclick="showScreen('phoneScreen')">
+        <div class="ios-icon-box">
+          <svg width="34" height="24" viewBox="0 0 34 24" fill="none">
+            <rect x="2" y="3" width="21" height="18" rx="4.5" fill="#30d158"/>
+            <path d="M25 9.5L32 5.2V18.8L25 14.5V9.5Z" fill="#30d158"/>
+          </svg>
+        </div>
+        <span class="app-label">FaceTime</span>
+      </div>
+
+      <div class="app-item" onclick="showScreen('remindersScreen')">
+        <div class="ios-icon-box">
+          <div class="cal-icon-inner">
+            <span class="cal-day-name" id="calIconDay">Wed</span>
+            <span class="cal-day-num" id="calIconNum">2</span>
+          </div>
+        </div>
+        <span class="app-label">Calendar</span>
+      </div>
+
+      <div class="app-item" onclick="openComingSoon()">
+        <div class="ios-icon-box">
+          <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+            <rect x="18" y="4" width="6" height="12" rx="3" fill="#ff9f0a"/>
+            <rect x="25.5" y="7.5" width="6" height="12" rx="3" transform="rotate(45 25.5 7.5)" fill="#ffd60a"/>
+            <rect x="26" y="18" width="12" height="6" rx="3" fill="#30d158"/>
+            <rect x="25.5" y="25.5" width="6" height="12" rx="3" transform="rotate(-45 25.5 25.5)" fill="#32ade6"/>
+            <rect x="18" y="26" width="6" height="12" rx="3" fill="#0a84ff"/>
+            <rect x="7.5" y="25.5" width="6" height="12" rx="3" transform="rotate(45 7.5 25.5)" fill="#5e5ce6"/>
+            <rect x="4" y="18" width="12" height="6" rx="3" fill="#bf5af2"/>
+            <rect x="7.5" y="7.5" width="6" height="12" rx="3" transform="rotate(-45 7.5 7.5)" fill="#ff375f"/>
+          </svg>
+        </div>
+        <span class="app-label">Photos</span>
+      </div>
+
+      <div class="app-item" onclick="showScreen('cameraScreen')">
+        <div class="ios-icon-box">
+          <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+            <circle cx="21" cy="21" r="16" fill="#2c2c2e" stroke="#636366" stroke-width="1.5"/>
+            <circle cx="21" cy="21" r="11" fill="#0a0f18" stroke="#3a3a3c" stroke-width="1.5"/>
+            <circle cx="21" cy="21" r="6" fill="#1d3557"/>
+            <circle cx="18.5" cy="18.5" r="2.2" fill="#8ecae6" opacity="0.8"/>
+          </svg>
+        </div>
+        <span class="app-label">Camera</span>
+      </div>
+
+      <!-- Row 2: Clock, Maps, Weather, Reminders -->
+      <div class="app-item" onclick="showScreen('remindersScreen')">
+        <div class="ios-icon-box">
+          <div class="clock-dial">
+            <span class="clock-num n12">12</span>
+            <span class="clock-num n3">3</span>
+            <span class="clock-num n6">6</span>
+            <span class="clock-num n9">9</span>
+            <div class="hand hour" id="hourHand"></div>
+            <div class="hand min" id="minHand"></div>
+            <div class="hand sec" id="secHand"></div>
+            <div class="clock-dot"></div>
+          </div>
+        </div>
+        <span class="app-label">Clock</span>
+      </div>
+
+      <div class="app-item" onclick="showScreen('safariScreen')">
+        <div class="ios-icon-box">
+          <svg width="44" height="44" viewBox="0 0 44 44" fill="none">
+            <rect x="6" y="6" width="32" height="32" rx="8" fill="#1c1c1e"/>
+            <path d="M16 6V38" stroke="#0a84ff" stroke-width="7"/>
+            <path d="M6 22H38" stroke="#30d158" stroke-width="5"/>
+            <circle cx="16" cy="24" r="9" fill="#0a84ff" stroke="#fff" stroke-width="1.5"/>
+            <path d="M16 19L19.5 28L16 26L12.5 28L16 19Z" fill="#fff"/>
+          </svg>
+        </div>
+        <span class="app-label">Maps</span>
+      </div>
+
+      <div class="app-item" onclick="showScreen('notesScreen')">
+        <div class="ios-icon-box">
+          <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+            <circle cx="26" cy="15" r="7" fill="#ffd60a"/>
+            <path d="M13 28H27C30.3 28 33 25.3 33 22C33 18.9 30.6 16.3 27.6 16C26.5 12.5 23.2 10 19.3 10C14.5 10 10.6 13.9 10.6 18.7C8.5 19.3 7 21.2 7 23.5C7 26 9 28 11.5 28H13Z" fill="#e5e5ea"/>
+          </svg>
+        </div>
+        <span class="app-label">Weather</span>
+      </div>
+
+      <div class="app-item" onclick="showScreen('remindersScreen')">
+        <span class="app-badge">2</span>
+        <div class="ios-icon-box">
+          <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
+            <circle cx="9" cy="10" r="2.6" fill="#0a84ff"/>
+            <line x1="15" y1="10" x2="31" y2="10" stroke="#48484a" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="9" cy="19" r="2.6" fill="#ff453a"/>
+            <line x1="15" y1="19" x2="31" y2="19" stroke="#48484a" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="9" cy="28" r="2.6" fill="#ff9f0a"/>
+            <line x1="15" y1="28" x2="31" y2="28" stroke="#48484a" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="app-label">Reminders</span>
+      </div>
+
+      <!-- Row 3: Notes, Files, WhatsApp, TikTok -->
+      <div class="app-item" onclick="showScreen('notesScreen')">
+        <div class="ios-icon-box">
+          <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+            <path d="M0 14C0 6.27 6.27 0 14 0H46C53.73 0 60 6.27 60 14V16H0V14Z" fill="#ffd60a"/>
+            <line x1="0" y1="26" x2="60" y2="26" stroke="#2c2c2e" stroke-width="1.5"/>
+            <line x1="0" y1="37" x2="60" y2="37" stroke="#2c2c2e" stroke-width="1.5"/>
+            <line x1="0" y1="48" x2="60" y2="48" stroke="#2c2c2e" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <span class="app-label">Notes</span>
+      </div>
+
+      <div class="app-item" onclick="showScreen('filesScreen')">
+        <div class="ios-icon-box">
+          <svg width="40" height="32" viewBox="0 0 40 32" fill="none">
+            <path d="M3 7C3 4.79 4.79 3 7 3H15L18.5 7H33C35.21 7 37 8.79 37 11V25C37 27.21 35.21 29 33 29H7C4.79 29 3 27.21 3 25V7Z" fill="#0a84ff"/>
+            <rect x="3" y="10" width="34" height="19" rx="4" fill="#32ade6"/>
+          </svg>
+        </div>
+        <span class="app-label">Files</span>
+      </div>
+
+      <div class="app-item" onclick="openWhatsAppList()">
+        <span class="app-badge">6</span>
+        <div class="ios-icon-box">
+          <svg width="36" height="36" viewBox="0 0 32 32" fill="none">
+            <path d="M16 4C9.37 4 4 9.25 4 15.72C4 18.08 4.72 20.28 5.96 22.13L4.4 27.6L10.08 26.1C11.84 27.13 13.86 27.72 16 27.72C22.63 27.72 28 22.47 28 16C28 9.53 22.63 4 16 4Z" stroke="#25D366" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M12.3 11.4C12 10.7 11.7 10.7 11.4 10.7H10.6C10.3 10.7 9.9 10.8 9.5 11.3C9.1 11.8 8.1 12.7 8.1 14.6C8.1 16.5 9.5 18.4 9.7 18.7C9.9 19 12.4 22.9 16.3 24.4C19.5 25.7 20.2 25.4 20.9 25.3C21.6 25.2 23.1 24.4 23.4 23.5C23.7 22.6 23.7 21.9 23.6 21.7C23.5 21.5 23.2 21.4 22.8 21.2C22.4 21 20.4 20 20 19.9C19.6 19.7 19.3 19.7 19.1 20.1C18.8 20.5 18 21.4 17.8 21.7C17.5 22 17.3 22 16.9 21.8C16.5 21.6 15.1 21.1 13.5 19.7C12.3 18.6 11.4 17.2 11.2 16.8C11 16.4 11.2 16.2 11.4 16C11.6 15.8 11.8 15.5 12 15.3C12.2 15.1 12.3 14.9 12.4 14.6C12.5 14.3 12.5 14.1 12.4 13.9C12.3 13.7 12.6 12.1 12.3 11.4Z" fill="#25D366"/>
+          </svg>
+        </div>
+        <span class="app-label">WhatsApp</span>
+      </div>
+
+      <div class="app-item" onclick="window.open('https://www.tiktok.com/@4tyoness?_r=1&_t=ZS-9BUX5isqyPN', '_blank')">
+        <div class="ios-icon-box">
+          <svg width="34" height="34" viewBox="0 0 32 32" fill="none">
+            <path d="M21 6V19.5C21 22.5 18.5 25 15.5 25C12.5 25 10 22.5 10 19.5C10 16.5 12.5 14 15.5 14" stroke="#25F4EE" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M22.2 7V20.5C22.2 23.5 19.7 26 16.7 26C13.7 26 11.2 23.5 11.2 20.5C11.2 17.5 13.7 15 16.7 15" stroke="#FE2C55" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M21.6 6.5V20C21.6 23 19.1 25.5 16.1 25.5C13.1 25.5 10.6 23 10.6 20C10.6 17 13.1 14.5 16.1 14.5M21.6 6.5C22.4 9.5 24.5 11.2 27 11.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="app-label">TikTok</span>
+      </div>
+
+      <!-- Row 4: Zid, Settings, 41_LEAK -->
+      <div class="app-item" onclick="window.open('https://0scqsq.zid.store/', '_blank')">
+        <div class="ios-icon-box">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <path d="M18 8C14 8 14 14 18 18C22 14 22 8 18 8ZM18 28C22 28 22 22 18 18C14 22 14 28 18 28ZM8 18C8 22 14 22 18 18C14 14 8 14 8 18ZM28 18C28 14 22 14 18 18C22 22 28 22 28 18Z" stroke="#bf5af2" stroke-width="2.6"/>
+          </svg>
+        </div>
+        <span class="app-label">Zid</span>
+      </div>
+
+      <div class="app-item" onclick="showScreen('lockScreen')">
+        <div class="ios-icon-box">
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#a1a1a6" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3.5"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </div>
+        <span class="app-label">Settings</span>
+      </div>
+
+      <div class="app-item" onclick="startHackSequence()">
+        <span class="app-badge">!</span>
+        <div class="ios-icon-box" style="border: 1px solid rgba(255,59,48,0.65);">
+          <span style="font-family:var(--mono); font-size:13px; font-weight:800; color:#ff453a;">>_41</span>
+        </div>
+        <span class="app-label" style="color:#ffd60a;">41_LEAK.sys</span>
+      </div>
+    </div>
+
+    <!-- Bottom Search & Dock -->
+    <div class="home-bottom-area">
+      <div class="search-pill-home" onclick="showScreen('safariScreen')">
+        <span>بحث 🔍</span>
+      </div>
+
+      <div class="ios-dock">
+        <div class="dock-item" onclick="showScreen('phoneScreen')">
+          <span class="app-badge" style="right:0;">6</span>
+          <div class="ios-icon-box">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="#30d158">
+              <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.46.57 3.58a1 1 0 0 1-.25 1.01l-2.2 2.2z"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="dock-item" onclick="showScreen('safariScreen')">
+          <div class="ios-icon-box">
+            <svg width="42" height="42" viewBox="0 0 42 42" fill="none">
+              <circle cx="21" cy="21" r="17" fill="#0a84ff"/>
+              <circle cx="21" cy="21" r="14.5" stroke="#fff" stroke-width="1" stroke-dasharray="1.5 2.5"/>
+              <path d="M27.5 14.5L23.5 23.5L14.5 27.5L18.5 18.5L27.5 14.5Z" fill="#ff453a"/>
+              <path d="M18.5 18.5L23.5 23.5L14.5 27.5L18.5 18.5Z" fill="#fff"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="dock-item" onclick="openWhatsAppList()">
+          <div class="ios-icon-box">
+            <svg width="34" height="30" viewBox="0 0 34 30" fill="none">
+              <path d="M17 3C9.27 3 3 8.15 3 14.5C3 17.55 4.45 20.32 6.82 22.36L5.2 27L10.35 24.85C12.38 25.58 14.63 26 17 26C24.73 26 31 20.85 31 14.5C31 8.15 24.73 3 17 3Z" fill="#30d158"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="dock-item" onclick="openComingSoon()">
+          <div class="ios-icon-box">
+            <svg width="30" height="32" viewBox="0 0 30 32" fill="#fff">
+              <path d="M11 6V21.5C10.1 20.9 9 20.6 7.8 20.8C5.6 21.1 4 22.9 4.2 25C4.4 27.1 6.3 28.5 8.5 28.2C10.6 27.9 12.1 26.2 12.1 24.2V11.5L24 9V18.5C23.1 17.9 22 17.6 20.8 17.8C18.6 18.1 17 19.9 17.2 22C17.4 24.1 19.3 25.5 21.5 25.2C23.6 24.9 25.1 23.2 25.1 21.2V4L11 6Z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="ios-bottom-home" onclick="showScreen('lockScreen')" style="padding:0;">
+        <div class="ios-home-pill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. WHATSAPP SCREEN ==================== -->
+  <section id="whatsappScreen" class="screen">
+    <!-- CHAT LIST VIEW -->
+    <div id="waListView" class="wa-view active">
+      <div class="wa-list-header">
+        <div class="wa-list-top-row">
+          <button class="wa-back-home-btn" onclick="goHome()">‹ الشاشة الرئيسية</button>
+          <span style="color:#25d366; font-size:13px; font-weight:600;">تحرير</span>
+        </div>
+        <div class="wa-main-title">الدردشات</div>
+      </div>
+
+      <div class="wa-chats-scroll">
+        <div class="wa-chat-row" onclick="openWhatsAppChat('group')">
+          <div class="wa-avatar" style="background:#1c2c38; color:#4ea8de;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#4ea8de">
+              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+            </svg>
+          </div>
+          <div class="wa-chat-meta">
+            <div class="wa-chat-row-top">
+              <span class="wa-chat-name">Gossiping</span>
+              <span class="wa-chat-time">3:50 PM</span>
+            </div>
+            <div class="wa-chat-row-sub">
+              <span class="wa-chat-preview">شوشو: أوكي عليكم، أنا محمولة مكفولة 😌✨</span>
+              <span class="wa-unread-pill">3</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="wa-chat-row" onclick="openWhatsAppChat('factory')">
+          <div class="wa-avatar" style="background:#2c2c2e; color:#ffd60a;">م</div>
+          <div class="wa-chat-meta">
+            <div class="wa-chat-row-top">
+              <span class="wa-chat-name">المصنع</span>
+              <span class="wa-chat-time">3:42 PM</span>
+            </div>
+            <div class="wa-chat-row-sub">
+              <span class="wa-chat-preview">أنت: أرسله وبشيك عليه</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="wa-chat-row" onclick="openWhatsAppChat('random')">
+          <div class="wa-avatar" style="background:#3a3a3c; color:#fff;">+966</div>
+          <div class="wa-chat-meta">
+            <div class="wa-chat-row-top">
+              <span class="wa-chat-name">+966 55 ••• ••19</span>
+              <span class="wa-chat-time">3:35 PM</span>
+            </div>
+            <div class="wa-chat-row-sub">
+              <span class="wa-chat-preview">هل اقدر احجز اول جكيت ؟ ولا الرقم محجوز</span>
+              <span class="wa-unread-pill">2</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="wa-chat-row" onclick="openWhatsAppChat('dad')">
+          <div class="wa-avatar" style="background:#3a1d24; color:#ff6b8b;">أ</div>
+          <div class="wa-chat-meta">
+            <div class="wa-chat-row-top">
+              <span class="wa-chat-name">أبوي ❤️</span>
+              <span class="wa-chat-time">2:15 PM</span>
+            </div>
+            <div class="wa-chat-row-sub">
+              <span class="wa-chat-preview">أنت: سوري 😂😅</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ios-bottom-home" onclick="goHome()">
+        <div class="ios-home-pill"></div>
+      </div>
+    </div>
+
+    <!-- SINGLE CHAT THREAD VIEW (EXACT IPHONE UI) -->
+    <div id="waThreadView" class="wa-view">
+      <div class="wa-thread-header">
+        <div class="wa-thread-left">
+          <button class="wa-glass-back" onclick="backToWaList()" aria-label="Back">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </button>
+          <div class="wa-header-avatar" id="waHeaderAvatar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#4ea8de">
+              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+            </svg>
+          </div>
+          <div class="wa-header-info">
+            <div class="wa-header-title" id="waThreadTitle">Gossiping</div>
+            <div class="wa-header-sub" id="waThreadSub">Mimi, Shosho, You</div>
+          </div>
+        </div>
+
+        <div class="wa-video-pill">
+          <svg width="20" height="15" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <rect x="1.5" y="2" width="14" height="14" rx="3"/>
+            <path d="M16.5 6.5L22.5 3V15L16.5 11.5V6.5Z"/>
+          </svg>
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="wa-messages-area" id="waMessagesBox"></div>
+
+      <!-- EXACT IPHONE COMPOSER BAR -->
+      <div class="wa-composer-bar">
+        <div class="wa-plus-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </div>
+        <div class="wa-readonly-pill">
+          <span></span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 3H7a4 4 0 0 0-4 4v10a4 4 0 0 0 4 4h6l8-8V7a4 4 0 0 0-4-4z"/>
+            <path d="M13 21v-6a2 2 0 0 1 2-2h6"/>
+          </svg>
+        </div>
+        <div class="wa-composer-actions">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+            <line x1="12" y1="19" x2="12" y2="23"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="ios-bottom-home" onclick="goHome()" style="background:#141416;">
+        <div class="ios-home-pill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. NOTES APP ==================== -->
+  <section id="notesScreen" class="screen">
+    <div class="ios-app-nav">
+      <button class="ios-nav-back" id="notesBackBtn" onclick="notesNavBack()">‹ Home</button>
+      <span class="ios-nav-title">Notes</span>
+      <span style="width:45px;"></span>
+    </div>
+
+    <div class="notes-body">
+      <div id="notesListContainer">
+        <div class="notes-big-title">Notes</div>
+        <div class="notes-card-group">
+          <div class="note-row-item" onclick="openNoteDetail('budget')">
+            <div class="note-row-title">الميزانية والمصاريف 💸</div>
+            <div class="note-row-sub">الميزانية الأساسية: 12,000 ريال — المتبقي...</div>
+          </div>
+          <div class="note-row-item" onclick="openNoteDetail('steak')">
+            <div class="note-row-title">وصفة ستيك ريب آي 🥩</div>
+            <div class="note-row-sub">زبدة، ثوم مهروس، إكليل الجبل، ملح خشن...</div>
+          </div>
+          <div class="note-row-item" onclick="openNoteDetail('diet')">
+            <div class="note-row-title">الدايت 🥗</div>
+            <div class="note-row-sub">إن شاء الله ويفي</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="noteDetailBudget" class="note-detail-sheet">
+        <h2 style="font-size:24px; color:#ffd60a;">الميزانية والمصاريف 💸</h2>
+        <p>• الميزانية الأساسية: <strong>12,000 ريال</strong></p>
+        <p>• عينات وتغليف FortyOnes: 3,450 ريال</p>
+        <p>• مطاعم وقهوة وطلعات: 2,180 ريال</p>
+        <p>• المتبقي الحالي في الحساب: <strong>6,370 ريال</strong></p>
+      </div>
+
+      <div id="noteDetailSteak" class="note-detail-sheet">
+        <h2 style="font-size:24px; color:#ffd60a;">وصفة ستيك ريب آي 🥩</h2>
+        <p>1. نطلع الستيك قبل الطبخ بـ 30 دقيقة ياخذ حرارة الغرفة.</p>
+        <p>2. نتبله بملح خشن وفلفل أسود مجروش من الجهتين.</p>
+        <p>3. نسخن مقلاة حديد لين تدخن ونحط زيت أفوكادو، ونشوح الستيك دقيقتين ونص كل وجه.</p>
+        <p>4. نضيف زبدة، فصين ثوم مهروس، وروزماري طازج ونسقي الستيك بالزبدة لمدة دقيقة.</p>
+        <p>5. نريّحه 7 دقائق قبل التقطيع.</p>
+      </div>
+
+      <div id="noteDetailDiet" class="note-detail-sheet">
+        <h2 style="font-size:24px; color:#ffd60a;">الدايت 🥗</h2>
+        <p>إن شاء الله ويفي</p>
+      </div>
+    </div>
+
+    <div class="ios-bottom-home" onclick="goHome()">
+      <div class="ios-home-pill"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. REMINDERS APP ==================== -->
+  <section id="remindersScreen" class="screen">
+    <div class="ios-app-nav">
+      <button class="ios-nav-back" style="color:#ff9f0a;" onclick="goHome()">‹ Lists</button>
+      <span class="ios-nav-title">Reminders</span>
+      <span style="width:45px;"></span>
+    </div>
+
+    <div class="notes-body">
+      <div class="notes-big-title" style="color:#ff9f0a;">FortyOnes Drop</div>
+
+      <div class="rem-card">
+        <div class="rem-circle"></div>
+        <div>
+          <div class="rem-title">نزول الإعلان التشويقي للكولكشن 🎬</div>
+          <div class="rem-date" id="teaserDateLabel">بعد ١٢ يوم (قبل الإطلاق بيومين)</div>
+        </div>
+      </div>
+
+      <div class="rem-card">
+        <div class="rem-circle"></div>
+        <div>
+          <div class="rem-title">نزول الكولكشن الرسمي — FortyOnes 🖤🔥</div>
+          <div class="rem-date" id="dropDateLabel">بعد أسبوعين (١٤ يوم)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ios-bottom-home" onclick="goHome()">
+      <div class="ios-home-pill"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. FILES APP ==================== -->
+  <section id="filesScreen" class="screen">
+    <div class="ios-app-nav">
+      <button class="ios-nav-back" style="color:#0a84ff;" onclick="goHome()">‹ Browse</button>
+      <span class="ios-nav-title">On My iPhone</span>
+      <span style="width:45px;"></span>
+    </div>
+
+    <div class="files-grid">
+      <div class="folder-card" onclick="openComingSoon()">
+        <svg width="56" height="44" viewBox="0 0 40 32" fill="none">
+          <path d="M3 7C3 4.79 4.79 3 7 3H15L18.5 7H33C35.21 7 37 8.79 37 11V25C37 27.21 35.21 29 33 29H7C4.79 29 3 27.21 3 25V7Z" fill="#0a84ff"/>
+          <rect x="3" y="10" width="34" height="19" rx="4" fill="#32ade6"/>
+        </svg>
+        <div class="folder-name">ملف خاص 🔒</div>
+        <div class="folder-meta">FortyOnes Private</div>
+      </div>
+
+      <div class="folder-card" onclick="startHackSequence()">
+        <svg width="56" height="44" viewBox="0 0 40 32" fill="none">
+          <path d="M3 7C3 4.79 4.79 3 7 3H15L18.5 7H33C35.21 7 37 8.79 37 11V25C37 27.21 35.21 29 33 29H7C4.79 29 3 27.21 3 25V7Z" fill="#ff453a"/>
+          <rect x="3" y="10" width="34" height="19" rx="4" fill="#ff6961"/>
+        </svg>
+        <div class="folder-name">تسريبات الكولكشن ⚠️</div>
+        <div class="folder-meta">مشفّر</div>
+      </div>
+    </div>
+
+    <div style="flex:1;"></div>
+    <div class="ios-bottom-home" onclick="goHome()">
+      <div class="ios-home-pill"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 7. PHONE APP (MISSED CALLS) ==================== -->
+  <section id="phoneScreen" class="screen">
+    <div class="ios-app-nav">
+      <button class="ios-nav-back" style="color:#0a84ff;" onclick="goHome()">‹ Home</button>
+      <span class="ios-nav-title">Recents</span>
+      <span style="width:45px;"></span>
+    </div>
+
+    <div style="flex:1; overflow-y:auto;">
+      <div class="call-row">
+        <div>
+          <div class="call-name missed">داد (3)</div>
+          <div class="call-type">مكالمة فائتة • جوال</div>
+        </div>
+        <span class="call-time">3:48 PM</span>
+      </div>
+
+      <div class="call-row">
+        <div>
+          <div class="call-name missed">خالتي ميمي (2)</div>
+          <div class="call-type">مكالمة فائتة • واتساب</div>
+        </div>
+        <span class="call-time">3:20 PM</span>
+      </div>
+
+      <div class="call-row">
+        <div>
+          <div class="call-name missed">المصنع</div>
+          <div class="call-type">مكالمة فائتة • جوال</div>
+        </div>
+        <span class="call-time">2:40 PM</span>
+      </div>
+    </div>
+
+    <div class="ios-bottom-home" onclick="goHome()">
+      <div class="ios-home-pill"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 8. CAMERA APP ==================== -->
+  <section id="cameraScreen" class="screen">
+    <div class="cam-top-bar">
+      <span style="font-size:13px; color:#ffd60a; font-weight:700;">⚡ AUTO</span>
+      <span style="font-size:13px; color:#fff; font-weight:600;">1x</span>
+      <span style="font-size:13px; color:#fff; font-weight:600;">RAW</span>
+    </div>
+
+    <div class="cam-viewfinder">
+      <div class="cam-grid-lines"></div>
+      <div class="cam-focus-box"></div>
+    </div>
+
+    <div class="cam-bottom-controls">
+      <div class="cam-modes">
+        <span>VIDEO</span>
+        <span class="active">PHOTO</span>
+        <span>PORTRAIT</span>
+      </div>
+      <div class="cam-shutter-row">
+        <div style="width:42px; height:42px; border-radius:8px; background:#1c1c1e; border:1px solid rgba(255,255,255,0.2);"></div>
+        <button class="cam-shutter-btn" aria-label="Capture">
+          <div class="cam-shutter-inner"></div>
+        </button>
+        <div style="width:42px; height:42px; border-radius:50%; background:#1c1c1e; display:flex; align-items:center; justify-content:center; font-size:16px;">↻</div>
+      </div>
+      <div class="ios-bottom-home" onclick="goHome()" style="padding:0;">
+        <div class="ios-home-pill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 9. SAFARI SCREEN ==================== -->
+  <section id="safariScreen" class="screen">
+    <div class="safari-wrap">
+      <div class="safari-title">Favorites & Tabs</div>
+
+      <div class="safari-card leaked" onclick="startHackSequence()">
+        <span>🔴 مسودة مسرّبة — لا يُنشر للعامة | FortyOnes</span>
+        <span>● سري</span>
+      </div>
+
+      <a class="safari-card ltr" href="https://www.tiktok.com/@4tyoness?_r=1&_t=ZS-9BUX5isqyPN" target="_blank" rel="noopener">
+        <span>TikTok — @4tyoness</span>
+        <span>›</span>
+      </a>
+
+      <a class="safari-card ltr" href="https://www.instagram.com/4tyones/" target="_blank" rel="noopener">
+        <span>Instagram — @4tyones</span>
+        <span>›</span>
+      </a>
+
+      <a class="safari-card ltr" href="https://tr.ee/iSgu6vOYFT" target="_blank" rel="noopener">
+        <span>Linktree — FortyOnes</span>
+        <span>›</span>
+      </a>
+
+      <a class="safari-card ltr" href="https://0scqsq.zid.store/" target="_blank" rel="noopener">
+        <span>المتجر الرسمي — 4tyones.com</span>
+        <span>›</span>
+      </a>
+    </div>
+
+    <div class="safari-bottom">
+      <div class="safari-bar-row">
+        <div class="safari-pill-bar" onclick="startHackSequence()">
+          <span>🔍 تسريب كولكشن FortyOnes الجديد...</span>
+        </div>
+      </div>
+      <div class="ios-bottom-home" onclick="goHome()">
+        <div class="ios-home-pill dark"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 10. HACK TERMINAL SCREEN ==================== -->
+  <section id="hackScreen" class="screen">
+    <div>
+      <div class="hack-top">
+        <button class="hack-x" onclick="openPromoAlertModal()">✕</button>
+        <span style="font-size:12px; font-weight:700;">ROOT_SHELL // FORTYONES_LEAK</span>
+      </div>
+
+      <div class="hack-banner">
+        <div style="font-size:10.5px; color:#ff453a; direction:ltr; margin-bottom:3px;">[CRITICAL_BREACH] iOS KERNEL COMPROMISED</div>
+        <div style="font-family:var(--sf); font-size:12.5px; font-weight:700; color:#ff8a80;">⚠️ تم اختراق النظام وسحب ملفات الجلسة — لا تغلق الصفحة</div>
+      </div>
+    </div>
+
+    <div class="hack-stream" id="terminalStream"></div>
+
+    <div>
+      <div class="restricted-panel" id="restrictedBox">
+        <div style="font-size:10.5px; color:#ff6961; direction:ltr; margin-bottom:8px;">[RESTRICTED_PAYLOAD // AES-256_LOCKED]</div>
+        <button class="red-decrypt-btn" onclick="openJacketModal()">
+          🔒 ملف مقفل (للمصرّح لهم فقط) — اضغط لفك التشفير
+        </button>
+      </div>
+      <div class="ios-bottom-home" onclick="goHome()">
+        <div class="ios-home-pill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="comingSoonModal" class="modal-layer">
+    <div class="coming-soon-box">
+      <button class="modal-close-circle" onclick="closeModal('comingSoonModal')">✕</button>
+      <div style="font-size:32px; font-weight:800; color:#fff;">Coming Soon</div>
+    </div>
+  </div>
+
+  <div id="secretJacketModal" class="modal-layer">
+    <div class="jacket-card">
+      <div style="display:inline-block; background:#00ff66; color:#000; font-family:var(--mono); font-size:10.5px; font-weight:700; padding:4px 12px; border-radius:99px;">DECRYPTED // EXCLUSIVE</div>
+      <div style="font-size:18px; font-weight:700; line-height:1.65; margin:16px 0 20px;">
+        فيه جاكيت جاي بالطريق.. قطعة وحدة ما تشبه أحد، مصممة عشان تكون بس لك لحالك! 🖤
+      </div>
+      <button style="width:100%; padding:13px; border-radius:12px; border:none; background:#00ff66; color:#000; font-size:15px; font-weight:800; cursor:pointer;" onclick="closeJacketAndShowPromo()">تم — متابعة</button>
+    </div>
+  </div>
+
+  <div id="promoAlertModal" class="modal-layer">
+    <div class="promo-card">
+      <div style="display:inline-block; background:#ff3b30; color:#fff; font-family:var(--mono); font-size:10.5px; font-weight:700; padding:4px 12px; border-radius:99px; margin-bottom:12px;">SECURITY_BREACH // ALERT</div>
+      <div style="font-size:20px; font-weight:800; color:#ffd60a; line-height:1.4; margin-bottom:8px;">🚨 تم كشفك! وصلت لأكثر ملف سرّية في النظام</div>
+      <div style="font-size:14px; color:rgba(255,255,255,0.9); line-height:1.5;">بما إنك كشفت السر، هذا كود خصم خاص لأول الطلبات😉</div>
+      <div class="promo-code-box">
+        <div style="font-size:12px; color:#ffd60a; margin-bottom:4px;">كود الخصم الخاص بك</div>
+        <div style="font-family:var(--mono); font-size:34px; font-weight:800; color:#00ff66; letter-spacing:6px;">041</div>
+      </div>
+      <a class="promo-store-link" href="https://0scqsq.zid.store/" target="_top" onclick="copyCode041()">
+        انسخ الكود و انتقل إلى المتجر
+      </a>
+      <div id="copiedFeedback" style="font-size:12.5px; font-weight:700; color:#00ff66; margin-top:10px; display:none;">✓ تم نسخ الكود 041! جاري تحويلك للمتجر...</div>
+    </div>
+  </div>
+
+  <script>
+    /* ==================== NAVIGATION ==================== */
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function goHome() {
+      showScreen("homeScreen");
+    }
+
+    function openComingSoon() {
+      document.getElementById("comingSoonModal").classList.add("active");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("active");
+    }
+
+    /* ==================== LIVE CLOCK, ANALOG HANDS & DATES ==================== */
+    function updateAllClocks() {
+      const now = new Date();
+      let h24 = now.getHours();
+      const mins = now.getMinutes();
+      const secs = now.getSeconds();
+      const h12 = h24 % 12 || 12;
+
+      document.getElementById("lockClock").textContent = `${h12}:${String(mins).padStart(2, "0")}`;
+
+      const secDeg = secs * 6;
+      const minDeg = mins * 6 + secs * 0.1;
+      const hourDeg = (h24 % 12) * 30 + mins * 0.5;
+      document.getElementById("secHand").style.transform = `rotate(${secDeg}deg)`; document.getElementById("minHand").style.transform = `rotate(${minDeg}deg)`;
+      document.getElementById("hourHand").style.transform = `rotate(${hourDeg}deg)`;  const daysEn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]; document.getElementById("calIconDay").textContent = daysEn[now.getDay()]; document.getElementById("calIconNum").textContent = now.getDate();  document.getElementById("gregDayMonth").textContent = `${now.getDate()}-${now.getMonth() + 1}`; document.getElementById("gregYear").textContent = `${now.getFullYear()}`;
+
+      try {
+        const arDate = new Intl.DateTimeFormat("ar-SA", { weekday: "long", day: "numeric", month: "long" }).format(now);
+        document.getElementById("lockArabicDate").textContent = arDate;
+
+        const hijriParts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+          day: "numeric",
+          month: "numeric",
+          year: "numeric"
+        }).formatToParts(now);
+
+        const hd = hijriParts.find(p => p.type === "day")?.value || "21";
+        const hm = hijriParts.find(p => p.type === "month")?.value || "6";
+        const hy = (hijriParts.find(p => p.type === "year")?.value || "1448").replace(/\D/g, "");
+        document.getElementById("hijriDayMonth").textContent = `${hd}-${hm}`;
+        document.getElementById("hijriYear").textContent = `${hy}`; } catch (e) {}  const teaserDate = new Date(now.getTime() + 12 * 86400000); const dropDate = new Date(now.getTime() + 14 * 86400000); document.getElementById("teaserDateLabel").textContent = `بعد ١٢ يوم (${teaserDate.getDate()}-${teaserDate.getMonth() + 1}-${teaserDate.getFullYear()})`;
+      document.getElementById("dropDateLabel").textContent = `بعد أسبوع
